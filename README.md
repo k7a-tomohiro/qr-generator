@@ -7,7 +7,6 @@ A browser-based QR code generator with full design control: dot and finder shape
 - **No server, no build step.** Everything runs in the browser; content and logo images never leave your device.
 - **Languages:** English (default), 日本語, 中文（简体）, Español. Switch from the menu in the header, or link to a language with `?lang=ja` / `zh` / `es`.
 - Settings are kept in `localStorage` and can be exported / imported as JSON.
-- Optional Google Analytics 4. It is off by default; see [Google Analytics](docs/google-analytics.md).
 
 ---
 
