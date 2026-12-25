@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Generator</title>
+<meta name="description" content="A free QR code generator with full design control: dot and corner shapes, gradients, logos, and PNG / JPEG / WebP / SVG export. Everything runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QR Code Generator">
+<meta property="og:description" content="Design QR codes with custom shapes, colors and logos. Runs entirely in your browser.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<!-- Optional Google Analytics (set the ID inside the file; empty = disabled) -->
+<script src="assets/js/analytics.js"></script>
+<!-- Load order: QR library → message tables → i18n → config → renderer → UI -->
+<script defer src="assets/js/vendor/qrcode.js"></script>
+<script defer src="locales/en.js"></script>
+<script defer src="locales/ja.js"></script>
+<script defer src="locales/zh.js"></script>
+<script defer src="locales/es.js"></script>
+<script defer src="assets/js/i18n.js"></script>
+<script defer src="assets/js/config.js"></script>
+<script defer src="assets/js/render.js"></script>
+<script defer src="assets/js/app.js"></script>
+</head>
+<body>
+<header>
+  <img class="brand-icon" src="assets/icon.svg" alt="">
+  <h1 data-i18n="app.title">QR Code Generator</h1>
+  <nav class="hdr-actions" data-i18n-aria="header.settings">
+    <label class="hbtn lang" data-i18n-title="header.language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+      <select id="lang" data-i18n-aria="header.language"></select>
+    </label>
+    <span class="hdr-label" data-i18n="header.settings"></span>
+    <button class="hbtn" id="exportSettings" type="button" data-i18n-title="header.exportTitle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span data-i18n="header.export"></span></button>
+    <button class="hbtn" id="importSettings" type="button" data-i18n-title="header.importTitle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4M5 21h14"/></svg><span data-i18n="header.import"></span></button>
+    <button class="hbtn danger" id="reset" type="button" data-i18n-title="header.resetTitle">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg><span data-i18n="header.reset"></span></button>
+    <input type="file" id="settingsFile" accept="application/json,.json" class="hidden">
+  </nav>
+</header>
+
+<main>
+<div class="controls-col">
+
+  <section class="card" style="--c:var(--c2)">
+    <h2 data-i18n="content.title"></h2>
+    <textarea id="text" data-key="text"></textarea>
+    <div class="bytes">
+      <div class="bytebar"><span id="byteBar"></span></div>
+      <div class="bytetext"><span id="byteCount"></span><span id="byteHint"></span></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label data-i18n="content.ecc"></label>
+      <select data-key="ecc">
+        <option value="L" data-i18n="content.eccL"></option>
+        <option value="M" data-i18n="content.eccM"></option>
+        <option value="Q" data-i18n="content.eccQ"></option>
+        <option value="H" data-i18n="content.eccH"></option>
+      </select>
+    </div>
+  </section>
+
+  <section class="card" style="--c:var(--c4)">
+    <h2 data-i18n="presets.title"></h2>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section class="card" style="--c:var(--c1)">
+    <h2 data-i18n="dots.title"></h2>
+    <div class="row">
+      <label data-i18n="dots.shape"></label>
+      <div class="seg grow" data-seg="moduleShape">
+        <button data-v="square" data-i18n="shape.square"></button>
+        <button data-v="rounded" data-i18n="shape.rounded"></button>
+        <button data-v="dot" data-i18n="shape.dot"></button>
+        <button data-v="tile" data-i18n="shape.tile"></button>
+        <button data-v="diamond" data-i18n="shape.diamond"></button>
+        <button data-v="hline" data-i18n="shape.hline"></button>
+        <button data-v="vline" data-i18n="shape.vline"></button>
+        <button data-v="blob" data-i18n="shape.blob"></button>
+      </div>
+    </div>
+    <div class="row" data-show="moduleShape:rounded,tile">
+      <label data-i18n="dots.roundness"></label>
+      <input type="range" data-key="roundness" min="0" max="0.5" step="0.01">
+      <span class="val" data-out="roundness"></span>
+    </div>
+    <div class="row" data-show="moduleShape:dot,tile,diamond,hline,vline,blob">
+      <label data-i18n="dots.size"></label>
+      <input type="range" data-key="dotScale" min="0.5" max="1" step="0.01">
+      <span class="val" data-out="dotScale"></span>
+    </div>
+    <div class="row" data-show="moduleShape:blob">
+      <label data-i18n="dots.neck"></label>
+      <input type="range" data-key="blobNeck" min="0.2" max="1" step="0.01">
+      <span class="val" data-out="blobNeck"></span>
+    </div>
+    <div class="row" data-show="moduleShape:blob">
+      <label data-i18n="dots.wobble"></label>
+      <input type="range" data-key="blobWobble" min="0" max="1" step="0.01">
+      <span class="val" data-out="blobWobble"></span>
+    </div>
+  </section>
+
+  <section class="card" style="--c:var(--c3)">
+    <h2 data-i18n="eyes.title"></h2>
+    <div class="row">
+      <label data-i18n="eyes.outer"></label>
+      <div class="seg grow" data-seg="eyeOuter">
+        <button data-v="square" data-i18n="eye.square"></button>
+        <button data-v="rounded" data-i18n="eye.rounded"></button>
+        <button data-v="circle" data-i18n="eye.circle"></button>
+        <button data-v="leaf" data-i18n="eye.leaf"></button>
+      </div>
+    </div>
+    <div class="row">
+      <label data-i18n="eyes.inner"></label>
+      <div class="seg grow" data-seg="eyeInner">
+        <button data-v="square" data-i18n="eye.square"></button>
+        <button data-v="rounded" data-i18n="eye.rounded"></button>
+        <button data-v="circle" data-i18n="eye.circle"></button>
+        <button data-v="leaf" data-i18n="eye.leaf"></button>
+        <button data-v="diamond" data-i18n="eye.diamond"></button>
+      </div>
+    </div>
+    <div class="row">
+      <label data-i18n="eyes.color"></label>
+      <label class="chk"><input type="checkbox" data-key="eyeFollow"> <span data-i18n="eyes.follow"></span></label>
+    </div>
+    <div class="row" data-hide="eyeFollow:true">
+      <label></label>
+      <span data-i18n="eyes.outerColor"></span> <input type="color" data-key="eyeOuterColor">
+      <span data-i18n="eyes.innerColor"></span> <input type="color" data-key="eyeInnerColor">
+    </div>
+  </section>
+
+  <section class="card" style="--c:var(--c2)">
+    <h2 data-i18n="color.title"></h2>
+    <div class="row">
+      <label data-i18n="color.mode"></label>
+      <div class="seg grow" data-seg="colorMode">
+        <button data-v="solid" data-i18n="color.solid"></button>
+        <button data-v="gradient" data-i18n="color.gradient"></button>
+        <button data-v="palette" data-i18n="color.palette"></button>
+      </div>
+    </div>
+    <div class="row" data-show="colorMode:solid">
+      <label data-i18n="color.fg"></label>
+      <input type="color" data-key="fg">
+    </div>
+    <div class="row" data-show="colorMode:gradient">
+      <label data-i18n="color.gradientLabel"></label>
+      <input type="color" data-key="g1"> → <input type="color" data-key="g2">
+      <select data-key="gradType">
+        <option value="linear" data-i18n="color.linear"></option>
+        <option value="radial" data-i18n="color.radial"></option>
+      </select>
+    </div>
+    <div class="row" data-show="colorMode:gradient" data-hide="gradType:radial">
+      <label data-i18n="color.angle"></label>
+      <input type="range" data-key="gradAngle" min="0" max="360" step="5">
+      <span class="val" data-out="gradAngle"></span>
+    </div>
+    <div class="row" data-show="colorMode:palette">
+      <label data-i18n="color.paletteLabel"></label>
+      <div class="palette">
+        <input type="color" data-key="pal0"><input type="color" data-key="pal1">
+        <input type="color" data-key="pal2"><input type="color" data-key="pal3">
+        <button class="actbtn" id="shuffle" type="button" data-i18n-title="color.shuffleTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span data-i18n="color.shuffle"></span></button>
+      </div>
+    </div>
+    <div class="row" data-show="colorMode:palette">
+      <label></label>
+      <div class="seg" id="palPresets">
+        <button data-pal="vivid" data-i18n="palette.vivid"></button>
+        <button data-pal="pastel" data-i18n="palette.pastel"></button>
+        <button data-pal="mono" data-i18n="palette.mono"></button>
+      </div>
+    </div>
+    <div class="row">
+      <label data-i18n="color.bg"></label>
+      <input type="color" data-key="bg">
+      <label class="chk"><input type="checkbox" data-key="transparent"> <span data-i18n="color.transparent"></span></label>
+    </div>
+    <div class="row">
+      <label data-i18n="color.bgRadius"></label>
+      <input type="range" data-key="bgRadius" min="0" max="0.5" step="0.01">
+      <span class="val" data-out="bgRadius"></span>
+    </div>
+    <div class="row">
+      <label data-i18n="color.margin"></label>
+      <input type="range" data-key="margin" min="0" max="8" step="1">
+      <span class="val" data-out="margin"></span>
+    </div>
+  </section>
+
+  <section class="card" style="--c:var(--c4)">
+    <h2 data-i18n="logo.title"></h2>
+    <div class="row">
+      <label data-i18n="logo.label"></label>
+      <div class="seg grow" data-seg="logo">
+        <button data-v="custom" data-i18n="logo.upload"></button>
+        <button data-v="none" data-i18n="logo.none"></button>
+      </div>
+    </div>
+    <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif,.svg" class="hidden">
+    <div class="row" data-show="logo:custom">
+      <label data-i18n="logo.file"></label>
+      <div class="drop grow" id="drop">
+        <div id="dropEmpty">
+          <div class="lead"><span data-i18n="logo.drop"></span> <span style="font-weight:400;color:var(--sub)" data-i18n="logo.or"></span>
+            <button class="sbtn primary" id="pickLogo" type="button" data-i18n="logo.pick"></button></div>
+          <ul>
+            <li data-i18n="logo.ruleFormat"></li>
+            <li data-i18n="logo.ruleSize"></li>
+            <li data-i18n="logo.ruleRecommend"></li>
+            <li data-i18n="logo.ruleScale"></li>
+          </ul>
+        </div>
+        <div id="dropFilled" class="filled hidden">
+          <div class="thumbbox"><img id="logoThumb" alt=""></div>
+          <div class="meta"><b id="logoName"></b><span id="logoMeta"></span></div>
+          <button class="sbtn" id="changeLogo" type="button" data-i18n="logo.change"></button>
+          <button class="sbtn" id="removeLogo" type="button" data-i18n="logo.remove"></button>
+        </div>
+        <div id="logoError" class="err hidden"></div>
+      </div>
+    </div>
+    <div data-hide="logo:none">
+      <div class="row">
+        <label data-i18n="logo.size"></label>
+        <input type="range" data-key="logoSize" min="0.1" max="0.35" step="0.01">
+        <span class="val" data-out="logoSize"></span>
+      </div>
+      <div class="row">
+        <label></label>
+        <label class="chk"><input type="checkbox" data-key="showZone"> <span data-i18n="logo.showZone"></span></label>
+      </div>
+      <small class="note" data-i18n="logo.zoneNote"></small>
+      <div class="row">
+        <label data-i18n="logo.plate"></label>
+        <div class="seg grow" data-seg="plate">
+          <button data-v="none" data-i18n="plate.none"></button>
+          <button data-v="square" data-i18n="plate.square"></button>
+          <button data-v="rounded" data-i18n="plate.rounded"></button>
+          <button data-v="circle" data-i18n="plate.circle"></button>
+        </div>
+      </div>
+      <div class="row" data-hide="plate:none">
+        <label data-i18n="logo.plateFill"></label>
+        <div class="seg" data-seg="plateFill">
+          <button data-v="none" data-i18n="plateFill.none"></button>
+          <button data-v="bg" data-i18n="plateFill.bg"></button>
+          <button data-v="custom" data-i18n="plateFill.custom"></button>
+        </div>
+        <input type="color" data-key="plateColor" data-show="plateFill:custom">
+      </div>
+      <div class="row">
+        <label data-i18n="logo.pad"></label>
+        <input type="range" data-key="logoPad" min="0" max="3" step="0.1">
+        <span class="val" data-out="logoPad"></span>
+      </div>
+      <div class="row">
+        <label></label>
+        <label class="chk"><input type="checkbox" data-key="excavate"> <span data-i18n="logo.excavate"></span></label>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="preview-col">
+  <section class="card" style="--c:var(--ink)">
+    <h2 data-i18n="preview.title"></h2>
+    <div class="stage"><div id="preview"></div></div>
+    <div class="info" id="info"></div>
+    <div id="warnings"></div>
+
+    <div class="row" style="margin-top:16px">
+      <label data-i18n="export.size"></label>
+      <input type="number" data-key="exportSize" min="64" max="8192" step="1"> px
+    </div>
+    <div class="row">
+      <label></label>
+      <div class="sizes">
+        <button data-size="256">256</button><button data-size="512">512</button>
+        <button data-size="1024">1024</button><button data-size="2048">2048</button>
+        <button data-size="4096">4096</button>
+      </div>
+    </div>
+    <div class="row">
+      <label data-i18n="export.filename"></label>
+      <input type="text" data-key="filename" class="grow">
+    </div>
+    <div class="row">
+      <label data-i18n="export.format"></label>
+      <div class="seg grow" data-seg="exportFormat">
+        <button data-v="png">PNG</button>
+        <button data-v="jpeg">JPEG</button>
+        <button data-v="webp">WebP</button>
+        <button data-v="svg">SVG</button>
+      </div>
+    </div>
+    <small class="note" id="formatNote"></small>
+    <div class="btns">
+      <button class="btn primary" id="download"></button>
+    </div>
+    <div class="btns" style="margin-top:0">
+      <button class="btn ghost" id="copyPng" data-i18n="export.copy" data-i18n-title="export.copyTitle"></button>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <p data-i18n="footer.privacy"></p>
+  <p data-i18n="footer.trademark"></p>
+</footer>
+<div class="toast" id="toast"></div>
+<noscript><p style="text-align:center">This tool requires JavaScript.</p></noscript>
+</body>
+</html>
