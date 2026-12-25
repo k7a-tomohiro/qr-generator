@@ -1,5 +1,7 @@
 # QR Code Generator
 
+**<https://k7a-tomohiro.github.io/qr-generator/>**
+
 A browser-based QR code generator with full design control: dot and finder shapes, solid / gradient / palette colors, logo images, and PNG / JPEG / WebP / SVG export.
 
 - **No server, no build step.** Everything runs in the browser; content and logo images never leave your device.
@@ -7,7 +9,11 @@ A browser-based QR code generator with full design control: dot and finder shape
 - Settings are kept in `localStorage` and can be exported / imported as JSON.
 - Optional Google Analytics 4. It is off by default; see [Google Analytics](docs/google-analytics.md).
 
+---
+
 ![screencapture.png](./screencapture.png)
+
+---
 
 ## Usage
 
