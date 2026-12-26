@@ -26,7 +26,7 @@ QR content, file names and logo images are never sent.
 
 ## Adding an event
 
-Call `QRG.track(name, params)` from `app.js`. It is a no-op when GA is disabled.
+Call `QRG.track(name, params)` from a file in `assets/js/app/` (the download event is in `app/export.js`). It is a no-op when GA is disabled.
 
 ```js
 window.QRG.track('preset_apply', {preset: 'dots'});

@@ -150,6 +150,7 @@ QRG.locales.es = {
     'warn.inverted': 'Los puntos son más claros que el fondo (colores invertidos). La mayoría de los móviles actuales pueden leerlo, pero algunos lectores no.',
     'warn.contrast': 'Contraste bajo entre los puntos y el fondo (mínimo {min}:1). Puede costar escanearlo; se recomienda 4:1 o más.',
     'warn.logoCover': 'El logotipo cubre aproximadamente el {pct}% del código QR (la corrección {ecc} recupera alrededor del {cap}%). Reduce el logotipo o usa la corrección H.',
+    'warn.logoCoverMax': 'El logotipo cubre aproximadamente el {pct}% del código QR (la corrección H, el nivel más alto, recupera alrededor del {cap}%). Reduce el logotipo.',
     'warn.logoFinder': 'El área del logotipo se superpone con los patrones de posición de las esquinas. Reduce el logotipo.',
     'warn.bgRadius': 'El radio del fondo recorta los patrones de posición de las esquinas. Reduce el radio o aumenta el margen.',
     'warn.margin': 'Un margen (zona de silencio) estrecho dificulta el escaneo. Lo estándar es 4 o más.',

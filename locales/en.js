@@ -150,6 +150,7 @@ QRG.locales.en = {
     'warn.inverted': 'The dots are lighter than the background (inverted colors). Most modern phones can scan this, but some readers cannot.',
     'warn.contrast': 'Low contrast between dots and background (minimum {min}:1). This may be hard to scan; 4:1 or higher is recommended.',
     'warn.logoCover': 'The logo covers about {pct}% of the QR code (ECC {ecc} can recover about {cap}%). Make the logo smaller or set error correction to H.',
+    'warn.logoCoverMax': 'The logo covers about {pct}% of the QR code (ECC H, the highest level, can recover about {cap}%). Make the logo smaller.',
     'warn.logoFinder': 'The logo area overlaps the corner finder patterns. Make the logo smaller.',
     'warn.bgRadius': 'The background radius is clipping the corner finder patterns. Reduce the radius or increase the margin.',
     'warn.margin': 'A narrow margin (quiet zone) makes scanning harder. 4 or more is standard.',

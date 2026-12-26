@@ -12,16 +12,34 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <!-- Optional Google Analytics (set the ID inside the file; empty = disabled) -->
 <script src="assets/js/analytics.js"></script>
-<!-- Load order: QR library → message tables → i18n → config → renderer → UI -->
+<!-- Scripts are plain files (not modules), so the page also works from file://. Order matters:
+     each file uses what the files above it define. See docs/project-structure.md. -->
+<!-- QR library and message tables -->
 <script defer src="assets/js/vendor/qrcode.js"></script>
 <script defer src="locales/en.js"></script>
 <script defer src="locales/ja.js"></script>
 <script defer src="locales/zh.js"></script>
 <script defer src="locales/es.js"></script>
 <script defer src="assets/js/i18n.js"></script>
+<!-- Settings: colors and defaults, presets -->
 <script defer src="assets/js/config.js"></script>
-<script defer src="assets/js/render.js"></script>
-<script defer src="assets/js/app.js"></script>
+<script defer src="assets/js/presets.js"></script>
+<!-- Renderer: settings → SVG (no DOM access) -->
+<script defer src="assets/js/render/svg-utils.js"></script>
+<script defer src="assets/js/render/qr-encode.js"></script>
+<script defer src="assets/js/render/modules.js"></script>
+<script defer src="assets/js/render/finders.js"></script>
+<script defer src="assets/js/render/overlay.js"></script>
+<script defer src="assets/js/render/render.js"></script>
+<!-- UI: state.js first, main.js (start-up) last -->
+<script defer src="assets/js/app/state.js"></script>
+<script defer src="assets/js/app/controls.js"></script>
+<script defer src="assets/js/app/preview.js"></script>
+<script defer src="assets/js/app/warnings.js"></script>
+<script defer src="assets/js/app/logo-upload.js"></script>
+<script defer src="assets/js/app/settings-file.js"></script>
+<script defer src="assets/js/app/export.js"></script>
+<script defer src="assets/js/app/main.js"></script>
 </head>
 <body>
 <header>

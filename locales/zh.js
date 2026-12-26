@@ -150,6 +150,7 @@ QRG.locales.zh = {
     'warn.inverted': '码点比背景更亮（反色配色）。大多数新款手机可以识别，但部分扫码器可能无法读取。',
     'warn.contrast': '码点与背景的对比度较低（最低 {min}:1），可能难以扫描。建议 4:1 以上。',
     'warn.logoCover': 'Logo 覆盖了二维码约 {pct}% 的面积（纠错等级 {ecc} 约可恢复 {cap}%）。请缩小 Logo 或将纠错等级设为 H。',
+    'warn.logoCoverMax': 'Logo 覆盖了二维码约 {pct}% 的面积（纠错等级 H 为最高等级，约可恢复 {cap}%）。请缩小 Logo。',
     'warn.logoFinder': 'Logo 区域与角上的定位图案重叠。请缩小 Logo。',
     'warn.bgRadius': '背景圆角过大，裁切了角上的定位图案。请减小圆角或增大边距。',
     'warn.margin': '边距（静区）过窄会难以扫描。标准为 4 以上。',
