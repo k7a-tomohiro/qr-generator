@@ -95,7 +95,8 @@ A.renderPresets = () => {
     b.className = 'preset';
     b.type = 'button';
     let svg = '';
-    if (qr) try { svg = A.build(Object.assign({}, S, A.styleBase(), p.s), {qr, idPrefix: 'ps' + i}).svg; } catch(e){}
+    // Thumbnails show the design only, without the user's frame
+    if (qr) try { svg = A.build(Object.assign({}, S, A.styleBase(), p.s, {frame: 'none'}), {qr, idPrefix: 'ps' + i}).svg; } catch(e){}
     b.innerHTML = `<span class="thumb">${svg}</span>${R.esc(t(p.name))}`;
     b.onclick = () => {
       Object.assign(S, A.styleBase(), p.s);

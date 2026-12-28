@@ -4,7 +4,7 @@
  *   A.warnings(res)   res = result of buildSVG(); returns translated messages
  *
  * Checks: dot / background contrast, inverted colors, logo coverage, logo near the finder patterns,
- * rounded background corners, margin, light dots on a transparent background.
+ * rounded background corners, margin, light dots on a transparent background, frame text contrast.
  */
 (function(){
 'use strict';
@@ -41,8 +41,7 @@ A.warnings = res => {
         w.push(t(key, {pct: pct.toFixed(0), ecc: S.ecc, cap}));
       }
     }
-    const half = res.logo.r || Math.max(res.logo.pw, res.logo.ph) / 2;
-    if (half > res.n/2 - 8) w.push(t('warn.logoFinder'));
+    if (overlapsFinders(res.logo, res.n, +S.margin)) w.push(t('warn.logoFinder'));
   }
 
   /* Background and margin */
@@ -51,6 +50,25 @@ A.warnings = res => {
   if (!S.transparent && clipsFinders) w.push(t('warn.bgRadius'));
   if (S.margin < 2) w.push(t('warn.margin'));
   if (S.transparent && fgs.some(c => lum(c) > 0.6)) w.push(t('warn.transparentLight'));
+
+  /* Frame text */
+  const tc = QRG.frame.textColors(S);
+  if (tc && contrast(tc[0], tc[1]) < 3) w.push(t('warn.frameText'));
   return w;
 };
+
+/* Whether the logo area (its plate, or the clear space when there is no plate) overlaps one of the
+   three corner finder patterns, including their 1-module white separator (8 × 8 modules each).
+   Checked with the real shape, so a wide logo may reach far to the sides without overlapping. */
+function overlapsFinders(logo, n, m){
+  const S8 = 8;
+  const finders = [[m, m], [m + n - S8, m], [m, m + n - S8]];   // top-left corners: TL, TR, BL
+  return finders.some(([fx, fy]) => {
+    if (logo.r){ // circle: distance from the center to the nearest point of the square
+      const nx = Math.max(fx, Math.min(logo.cx, fx + S8)), ny = Math.max(fy, Math.min(logo.cy, fy + S8));
+      return Math.hypot(nx - logo.cx, ny - logo.cy) < logo.r;
+    }
+    return logo.px < fx + S8 && logo.px + logo.pw > fx && logo.py < fy + S8 && logo.py + logo.ph > fy;
+  });
+}
 })();

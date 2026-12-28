@@ -8,7 +8,7 @@
  *   A.save(), A.saveCustomLogo()
  *   A.getQR()              QR code for the current text (cached)
  *   A.build(o, opt)        render.js buildSVG() with the uploaded logo filled in
- *   A.styleBase()          DEFAULTS minus KEEP_KEYS (what presets and "Reset" start from)
+ *   A.styleBase()          DEFAULTS minus KEEP_KEYS (what presets start from)
  *   A.$, A.$$, A.nf, A.toast
  *
  * Settings are shared by all languages.
@@ -78,5 +78,12 @@ A.getQR = () => {
   return cachedQR;
 };
 
-A.build = (o, opt) => R.buildSVG(o, Object.assign({logo: A.customLogo, overlayColor: config.overlayColor, t}, opt));
+// Width of a frame text in em, measured with the font the SVG uses (bold)
+const measureCtx = document.createElement('canvas').getContext('2d');
+A.measureText = (text, font) => {
+  measureCtx.font = `700 100px ${font}`;
+  return measureCtx.measureText(text).width / 100;
+};
+A.build = (o, opt) => R.buildSVG(o, Object.assign(
+  {logo: A.customLogo, overlayColor: config.overlayColor, t, measure: A.measureText}, opt));
 })();

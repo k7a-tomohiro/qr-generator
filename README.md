@@ -2,10 +2,10 @@
 
 **<https://k7a-tomohiro.github.io/qr-generator/>**
 
-A browser-based QR code generator with full design control: dot and finder shapes, solid / gradient / palette colors, logo images, and PNG / JPEG / WebP / SVG export.
+A browser-based QR code generator with full design control: dot and finder shapes, solid / gradient / palette colors, logo images, an optional "Scan me" frame, and PNG / JPEG / WebP / SVG export.
 
 - **No server, no build step.** Everything runs in the browser; content and logo images never leave your device.
-- **Languages:** English (default), 日本語, 中文（简体）, Español. Switch from the menu in the header, or link to a language with `?lang=ja` / `zh` / `es`.
+- **19 languages:** English, 日本語, 简体中文, 繁體中文, 한국어, Español, Français, Deutsch, Italiano, Português, Русский, Polski, Nederlands, Türkçe, العربية (right-to-left), हिन्दी, Bahasa Indonesia, Tiếng Việt, ไทย. The browser language is used automatically (English otherwise); switch from the menu in the header, or link to a language with `?lang=<code>` (e.g. `?lang=ja`, `?lang=zh-TW`).
 - Settings are kept in `localStorage` and can be exported / imported as JSON.
 
 ---

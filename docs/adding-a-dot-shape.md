@@ -21,7 +21,7 @@ Dot (module) shapes are drawn in `assets/js/render/modules.js`. Each shape is on
    - `drawn(r,c)`: the same as `dark()`, minus the alignment-pattern cells that are drawn separately (see step 2).
    - `colorAt(r,c)`: the fill for the cell (solid, gradient or palette).
    - `add(fill, d)`: adds path data. Paths with the same fill are merged into one `<path>`.
-   - One cell is 1 × 1 user unit. `+o.dotScale` and any new setting are available on `o`.
+   - One cell is 1 × 1 user unit. Settings are on `o` (e.g. `+o.dotScale`), including any new one you add.
    - If sub-paths overlap, draw them **all clockwise**. With the nonzero fill rule, mixed directions turn overlaps into holes (see the `blob` shape).
 2. **Check the alignment pattern.** By default (`drawsSeparately()` returns true), the small square patterns inside the code are drawn as one solid shape. Decoders need this when dots are separated or only joined by thin bridges: the `blob` shape failed to decode in about half of the cases until it used solid alignment patterns. Only make `drawsSeparately()` return false for your shape if it draws solid runs of cells like `square` / `rounded`.
 3. **Add the button** to the `data-seg="moduleShape"` group in `index.html`:

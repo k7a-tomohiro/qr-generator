@@ -3,7 +3,7 @@
  * Raster formats are made by drawing the SVG onto a canvas, so the logo must be inline
  * (a data: URL; images referenced by URL would be missing).
  *
- *   A.exportSize()       output size in px (16–8192)
+ *   A.exportSize()       output width in px (16–8192); the height follows the frame, if any
  *   A.fileBase()         file name without extension
  *   A.download(blob, name)
  *   A.updateFormatUI()   download button label and the note under the format buttons
@@ -41,23 +41,26 @@ A.updateFormatUI = () => {
   $('#formatNote').textContent = t('format.' + key);
 };
 
-const exportSvg = () => A.build(S, {qr: A.getQR(), size: A.exportSize(), idPrefix: 'ex'}).svg;
+const exportBuild = () => A.build(S, {qr: A.getQR(), size: A.exportSize(), idPrefix: 'ex'});
+const exportSvg = () => exportBuild().svg;
 
 /* SVG → canvas → image blob. Rejects with "unsupported" if the browser cannot encode the format. */
 function rasterBlob(mime = 'image/png'){
-  const size = A.exportSize(), svg = exportSvg();
+  // The output size is the width; with a frame the image is taller than wide
+  const w = A.exportSize(), res = exportBuild(), h = Math.round(w * res.aspect);
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       const cv = document.createElement('canvas');
-      cv.width = cv.height = size;
+      cv.width = w;
+      cv.height = h;
       const ctx = cv.getContext('2d');
       if (mime === 'image/jpeg'){ // JPEG has no transparency: fill with white
         ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, size, size);
+        ctx.fillRect(0, 0, w, h);
       }
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, size, size);
+      ctx.drawImage(img, 0, 0, w, h);
       cv.toBlob(b => {
         if (!b) return reject(new Error('toBlob failed'));
         if (b.type !== mime) return reject(new Error('unsupported'));
@@ -65,7 +68,7 @@ function rasterBlob(mime = 'image/png'){
       }, mime, 0.95);
     };
     img.onerror = reject;
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(res.svg);
   });
 }
 

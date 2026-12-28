@@ -2,15 +2,18 @@
  * Render — turns settings into an SVG string. No DOM access.
  *
  *   QRG.render.buildSVG(settings, {qr, logo, size, idPrefix, overlays, overlayColor, t})
- *     qr       : result of makeQR() (optional; built from settings when omitted)
+ *     qr       : result of QRG.qr.make() (optional; built from settings when omitted)
  *     logo     : uploaded image {href, w, h} or null (used when settings.logo is 'custom')
  *     size     : width / height attribute in px (optional)
  *     idPrefix : prefix for gradient ids, so several SVGs can share one page
  *     overlays : preview-only guides ['zone','margin','bg','grad'] (see overlay.js)
- *   returns {svg, n, version, logo}
+ *     t        : message lookup (the frame's default text)
+ *     measure  : text width in em, for the frame text (optional; see frame.js)
+ *   returns {svg, n, version, logo, aspect}   aspect = height / width (1 without a frame)
  *
- * Drawing order: background → dots and alignment patterns → finder patterns → logo → guides.
- * Parts: svg-utils.js (helpers), qr-encode.js, modules.js (dots), finders.js (eyes), overlay.js (guides).
+ * Drawing order: frame → background → dots and alignment patterns → finder patterns → logo → guides.
+ * Parts: svg-utils.js (helpers), qr-encode.js, modules.js (dots), finders.js (eyes), overlay.js (guides),
+ *        frame.js (optional frame with text, around everything else).
  */
 (function(){
 'use strict';
@@ -70,12 +73,18 @@ function buildSVG(o, opt = {}){
   const overlay = QRG.overlay.svg(opt.overlays,
     {logo, T, m, n, bgR, gradGeom, o, OV: opt.overlayColor || '#db2777', t: opt.t || (k => k)});
 
-  const size = opt.size ? ` width="${opt.size}" height="${opt.size}"` : '';
+  /* Frame: the code is moved inside it; size is the width, the height follows the frame */
+  const t = opt.t || (k => k);
+  const F = QRG.frame.layout(o, T);
+  const frameSvg = QRG.frame.markup(F, o, String(o.frameText || '').trim() || t('frame.defaultText'), bgR, opt.measure);
+  const aspect = F.H / F.W;
+  const size = opt.size ? ` width="${opt.size}" height="${Math.round(opt.size * aspect)}"` : '';
   const crisp = o.moduleShape === 'square' ? ' shape-rendering="crispEdges"' : '';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${T} ${T}"${size}>` +
+  const code = bgSvg + `<g${crisp}>${paths}</g>` + eyeSvg + logoSvg + overlay;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(F.W)} ${f(F.H)}"${size}>` +
     (defs.length ? `<defs>${defs.join('')}</defs>` : '') +
-    bgSvg + `<g${crisp}>${paths}</g>` + eyeSvg + logoSvg + overlay + `</svg>`;
-  return {svg, n, version: (n-17)/4, logo};
+    frameSvg + (F.style !== 'none' ? `<g transform="translate(${f(F.qx)} ${f(F.qy)})">${code}</g>` : code) + `</svg>`;
+  return {svg, n, version: (n-17)/4, logo, aspect};
 }
 
 /* Logo position and its clear space (the backdrop "plate"), in module units.

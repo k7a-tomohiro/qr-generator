@@ -20,6 +20,21 @@
 <script defer src="locales/ja.js"></script>
 <script defer src="locales/zh.js"></script>
 <script defer src="locales/es.js"></script>
+<script defer src="locales/zh-TW.js"></script>
+<script defer src="locales/ko.js"></script>
+<script defer src="locales/fr.js"></script>
+<script defer src="locales/de.js"></script>
+<script defer src="locales/it.js"></script>
+<script defer src="locales/pt.js"></script>
+<script defer src="locales/ru.js"></script>
+<script defer src="locales/pl.js"></script>
+<script defer src="locales/nl.js"></script>
+<script defer src="locales/tr.js"></script>
+<script defer src="locales/ar.js"></script>
+<script defer src="locales/hi.js"></script>
+<script defer src="locales/id.js"></script>
+<script defer src="locales/vi.js"></script>
+<script defer src="locales/th.js"></script>
 <script defer src="assets/js/i18n.js"></script>
 <!-- Settings: colors and defaults, presets -->
 <script defer src="assets/js/config.js"></script>
@@ -30,6 +45,7 @@
 <script defer src="assets/js/render/modules.js"></script>
 <script defer src="assets/js/render/finders.js"></script>
 <script defer src="assets/js/render/overlay.js"></script>
+<script defer src="assets/js/render/frame.js"></script>
 <script defer src="assets/js/render/render.js"></script>
 <!-- UI: state.js first, main.js (start-up) last -->
 <script defer src="assets/js/app/state.js"></script>
@@ -66,7 +82,7 @@
 
   <section class="card" style="--c:var(--c2)">
     <h2 data-i18n="content.title"></h2>
-    <textarea id="text" data-key="text"></textarea>
+    <textarea id="text" data-key="text" dir="auto"></textarea>
     <div class="bytes">
       <div class="bytebar"><span id="byteBar"></span></div>
       <div class="bytetext"><span id="byteCount"></span><span id="byteHint"></span></div>
@@ -172,7 +188,7 @@
     </div>
     <div class="row" data-show="colorMode:gradient">
       <label data-i18n="color.gradientLabel"></label>
-      <input type="color" data-key="g1"> → <input type="color" data-key="g2">
+      <input type="color" data-key="g1"> <span class="flip-rtl">→</span> <input type="color" data-key="g2">
       <select data-key="gradType">
         <option value="linear" data-i18n="color.linear"></option>
         <option value="radial" data-i18n="color.radial"></option>
@@ -288,6 +304,39 @@
       </div>
     </div>
   </section>
+
+  <!-- Frame: added only when chosen here (presets do not change it) -->
+  <section class="card" style="--c:var(--c1)">
+    <h2 data-i18n="frame.title"></h2>
+    <div class="row">
+      <label data-i18n="frame.style"></label>
+      <!-- main.js adds one button per frame.js style, with a small drawing -->
+      <div class="seg frames grow" data-seg="frame"></div>
+    </div>
+    <div data-hide="frame:none">
+      <div class="row">
+        <label data-i18n="frame.text"></label>
+        <input type="text" id="frameText" data-key="frameText" class="grow" maxlength="40" dir="auto">
+      </div>
+      <div class="row">
+        <label data-i18n="frame.font"></label>
+        <!-- main.js adds one button per frame.js font, each shown in its font -->
+        <div class="seg grow" data-seg="frameFont"></div>
+      </div>
+      <div class="row">
+        <label data-i18n="frame.colors"></label>
+        <span data-i18n="frame.frameColor"></span> <input type="color" data-key="frameColor">
+        <!-- outline / corners / arrow draw the text in the frame color (textOnBg in frame.js) -->
+        <span data-i18n="frame.textColor" data-hide="frame:outline,corners,arrow"></span>
+        <input type="color" data-key="frameTextColor" data-hide="frame:outline,corners,arrow">
+      </div>
+      <!-- corners / arrow never show the icon (noIcon in frame.js) -->
+      <div class="row" data-hide="frame:corners,arrow">
+        <label></label>
+        <label class="chk"><input type="checkbox" data-key="frameIcon"> <span data-i18n="frame.icon"></span></label>
+      </div>
+    </div>
+  </section>
 </div>
 
 <div class="preview-col">
@@ -311,7 +360,7 @@
     </div>
     <div class="row">
       <label data-i18n="export.filename"></label>
-      <input type="text" data-key="filename" class="grow">
+      <input type="text" data-key="filename" class="grow" dir="auto">
     </div>
     <div class="row">
       <label data-i18n="export.format"></label>

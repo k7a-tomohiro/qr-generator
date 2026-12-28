@@ -5,7 +5,8 @@
  *   QRG.i18n.set('ja')             switch language in place (fires 'qrg:langchange')
  *   QRG.i18n.apply(root)           fill [data-i18n], [data-i18n-title], [data-i18n-aria]
  *
- * Language priority: ?lang= in the URL > last choice (localStorage) > DEFAULT_LANG.
+ * Language priority: ?lang= in the URL > last choice (localStorage) > browser languages > DEFAULT_LANG.
+ * A locale may set dir: 'rtl' (e.g. Arabic); it is applied to <html dir>.
  */
 (function(){
 'use strict';
@@ -13,7 +14,11 @@ const QRG = window.QRG = window.QRG || {};
 const LOCALES = QRG.locales || {};
 const DEFAULT_LANG = 'en';
 const STORE_KEY = 'qrg-lang';
-const ORDER = ['en', 'ja', 'zh', 'es'];
+// Order in the language menu
+const ORDER = ['en', 'ja', 'zh', 'zh-TW', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'pl', 'nl', 'tr',
+  'ar', 'hi', 'id', 'vi', 'th'];
+// Browser language tags that map to a locale other than their base language
+const ALIASES = {'zh-hant': 'zh-TW', 'zh-tw': 'zh-TW', 'zh-hk': 'zh-TW', 'zh-mo': 'zh-TW'};
 const available = ORDER.filter(c => LOCALES[c]).concat(Object.keys(LOCALES).filter(c => !ORDER.includes(c)));
 
 let lang = DEFAULT_LANG;
@@ -32,6 +37,7 @@ function apply(root = document){
 function applyDocument(){
   const loc = LOCALES[lang];
   document.documentElement.lang = loc.htmlLang;
+  document.documentElement.dir = loc.dir || 'ltr';
   document.title = t('app.title');
   const desc = document.querySelector('meta[name="description"]');
   if (desc) desc.content = t('app.description');
@@ -58,7 +64,22 @@ function initial(){
   const q = new URLSearchParams(location.search).get('lang');
   if (q && LOCALES[q]) return q;
   try { const s = localStorage.getItem(STORE_KEY); if (s && LOCALES[s]) return s; } catch(e){}
-  return DEFAULT_LANG;
+  return fromBrowser() || DEFAULT_LANG;
+}
+
+// First browser language we have a locale for: exact tag, alias (zh-Hant → zh-TW), then base language
+function fromBrowser(){
+  const tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+  for (const tag of tags){
+    const lower = String(tag).toLowerCase();
+    const exact = Object.keys(LOCALES).find(c => c.toLowerCase() === lower);
+    if (exact) return exact;
+    const alias = Object.keys(ALIASES).find(a => lower === a || lower.startsWith(a + '-'));
+    if (alias && LOCALES[ALIASES[alias]]) return ALIASES[alias];
+    const base = lower.split('-')[0];
+    if (LOCALES[base]) return base;
+  }
+  return null;
 }
 
 function mountSwitcher(select){

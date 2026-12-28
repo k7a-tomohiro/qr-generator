@@ -19,6 +19,7 @@ assets/
       modules.js            Drawing for each dot shape (one function per shape)
       finders.js            The corner finder patterns ("eyes")
       overlay.js            Preview-only guides (logo clear space, quiet zone, …)
+      frame.js              Optional frame with a text ("Scan me") and scan icon around the code (11 styles)
       render.js             Puts the parts together into one SVG (buildSVG)
 
     app/                  The UI
@@ -32,7 +33,7 @@ assets/
       main.js               Language switching and start-up (loaded last)
 locales/
   en.js                   English — default and fallback; defines every key
-  ja.js  zh.js  es.js     Other languages
+  *.js                    The other 18 languages (ja, zh, zh-TW, ko, es, fr, de, it, pt, ru, pl, nl, tr, ar, hi, id, vi, th)
 docs/
   *.md                    How-to guides (listed in the README under Maintenance)
 ```
@@ -45,9 +46,11 @@ The files share names under `window.QRG`:
 
 | Name | Defined in |
 | --- | --- |
+| `QRG.track` | analytics.js (a no-op unless GA is enabled) |
+| `QRG.locales` | locales/*.js |
 | `QRG.t` / `QRG.i18n` | i18n.js |
 | `QRG.config` | config.js (`PRESETS` is filled by presets.js) |
-| `QRG.svg` / `QRG.qr` / `QRG.modules` / `QRG.finders` / `QRG.overlay` / `QRG.render` | the files in render/ |
+| `QRG.svg` / `QRG.qr` / `QRG.modules` / `QRG.finders` / `QRG.overlay` / `QRG.frame` / `QRG.render` | the files in render/ |
 | `QRG.app` | created in app/state.js; the other app/ files add functions to it |
 
 Each file uses names from files loaded **before** it. When you add a file, put its `<script>` tag before the files that use it.
@@ -61,8 +64,10 @@ Inside app/, files refer to each other only when a function is called (for examp
 | Add or change a preset | `assets/js/presets.js` and `preset.*` in `locales/*.js` ([guide](adding-a-preset.md)) |
 | Change palettes or named colors | `COLORS` / `PALETTES` in `assets/js/config.js` |
 | Change the initial settings | `DEFAULTS` in `assets/js/config.js` |
+| Add or change a frame font | `FONTS` in `assets/js/render/frame.js` (installed fonts only: web fonts cannot be used in PNG / JPEG / WebP exports) and `font.<name>` in `locales/*.js` |
+| Add or change a frame style | `STYLES` in `assets/js/render/frame.js` (the buttons are made from it by `app/main.js`) and `frame.<style>` in `locales/*.js`. For a style that draws the text in the frame color, set `textOnBg` and add the style to the `data-hide` of the text color in `index.html`; for one that never shows the scan icon, set `noIcon` and add it to the `data-hide` of the icon checkbox. Presets never set the frame (its settings are in `KEEP_KEYS`) |
 | Change the UI accent colors | `:root` in `assets/css/style.css` |
-| Change texts | `locales/*.js` (all four languages) |
+| Change texts | `locales/*.js` (all 19 languages) |
 | Change a warning | `assets/js/app/warnings.js` and `warn.*` in `locales/*.js` |
 | Add a dot shape | `assets/js/render/modules.js` ([guide](adding-a-dot-shape.md)) |
-| Add a finder-pattern shape | `assets/js/render/finders.js` and `data-seg="eyeOuter"` / `"eyeInner"` in `index.html` |
+| Add a finder-pattern shape | `assets/js/render/finders.js`, `data-seg="eyeOuter"` / `"eyeInner"` in `index.html` and `eye.*` in `locales/*.js` |

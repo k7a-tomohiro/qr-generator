@@ -66,14 +66,22 @@ const DEFAULTS = {
   plateColor: '#ffffff',
   logoPad: 1,
   excavate: true,               // remove dots behind the logo
+  // Frame (only when the user picks one; presets never set these)
+  frame: 'none',                // none, or a style in render/frame.js STYLES
+  frameText: '',                // empty = the translated "Scan me" (frame.defaultText)
+  frameColor: '#111827',
+  frameTextColor: '#ffffff',
+  frameIcon: true,              // small scan icon next to the text (some styles never show it)
+  frameFont: 'sans',            // a key of render/frame.js FONTS
   // Export
   exportSize: 1024,
   exportFormat: 'png',          // png / jpeg / webp / svg
   filename: 'qr-code',
 };
 
-/* Settings that presets and "Reset" leave untouched */
-const KEEP_KEYS = ['text', 'ecc', 'exportSize', 'exportFormat', 'filename', 'seed', 'showZone', 'logo'];
+/* Settings that presets leave untouched ("Reset" keeps only the content) */
+const KEEP_KEYS = ['text', 'ecc', 'exportSize', 'exportFormat', 'filename', 'seed', 'showZone', 'logo',
+  'frame', 'frameText', 'frameColor', 'frameTextColor', 'frameIcon', 'frameFont'];
 
 QRG.config = {
   id: 'generic-qr',        // localStorage prefix and settings-file signature

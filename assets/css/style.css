@@ -16,7 +16,6 @@
   --act-fg: #1d4ed8;
   --sel-bg: #eff4fe;      /* selected preset, drop zone while dragging */
   --hdr-grad: linear-gradient(90deg, #2563eb, #7c3aed, #db2777);   /* line under the header */
-  --overlay: #db2777;
 
   --ink: #1f2430;
   --sub: #6b7280;
@@ -37,9 +36,30 @@ body{
   color: var(--ink);
   background: var(--bg);
 }
+/* Fonts per language (the default above suits Latin, Cyrillic and Japanese).
+   :lang(zh) also matches zh-TW, so the zh-TW rule must come after it. */
 html:lang(zh) body{
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
+html:lang(zh-TW) body{
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+html:lang(ko) body{
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+}
+html:lang(th) body{
+  font-family: -apple-system, BlinkMacSystemFont, "Thonburi", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+}
+html:lang(hi) body{
+  font-family: -apple-system, BlinkMacSystemFont, "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+}
+html:lang(ar) body{
+  font-family: -apple-system, BlinkMacSystemFont, "Geeza Pro", "Segoe UI", "Noto Sans Arabic", sans-serif;
+}
+/* Letter spacing breaks up connected scripts (Arabic) and Indic / Thai clusters */
+html:lang(ar) *, html:lang(hi) *, html:lang(th) *{ letter-spacing: normal !important; }
+/* Right-to-left: arrows that mean "from → to" point the other way */
+[dir=rtl] .flip-rtl{ display: inline-block; transform: scaleX(-1); }
 .hidden{ display: none !important; }
 
 /* ---------------- header ---------------- */
@@ -77,8 +97,8 @@ header h1{
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hdr-actions{ margin-left: auto; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
-.hdr-label{ margin-right: 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--sub); }
+.hdr-actions{ margin-inline-start: auto; flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+.hdr-label{ margin-inline-end: 2px; font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--sub); }
 
 /* Header buttons (language, export, import, reset) */
 .hbtn{
@@ -106,7 +126,7 @@ header h1{
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.hbtn.lang{ margin-right: 8px; }
+.hbtn.lang{ margin-inline-end: 8px; }
 .hbtn.lang:focus-within{ border-color: var(--c1); }
 .hbtn.lang select{
   padding: 0 2px;
@@ -171,11 +191,11 @@ main{
 .row > label:first-child{ width: 118px; flex-shrink: 0; color: #374151; }
 .row .grow{ flex: 1; min-width: 120px; }
 .chk{ display: flex; align-items: center; gap: 6px; cursor: pointer; }
-small.note{ display: block; margin: -4px 0 12px 128px; font-size: 11.5px; color: var(--sub); }
+small.note{ display: block; margin: -4px 0 12px; margin-inline-start: 128px; font-size: 11.5px; color: var(--sub); }
 
 @media (max-width: 520px){
   .row > label:first-child{ width: 100%; }
-  small.note{ margin-left: 0; }
+  small.note{ margin-inline-start: 0; }
 }
 
 /* ---------------- inputs ---------------- */
@@ -199,7 +219,7 @@ input[type=color]{
   border-radius: 8px;
   cursor: pointer;
 }
-.val{ min-width: 44px; text-align: right; color: var(--sub); font-variant-numeric: tabular-nums; }   /* slider value */
+.val{ min-width: 44px; text-align: end; color: var(--sub); font-variant-numeric: tabular-nums; }   /* slider value */
 .palette{ display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
 /* ---------------- button groups (data-seg) ---------------- */
@@ -217,6 +237,10 @@ input[type=color]{
   cursor: pointer;
 }
 .seg button.on{ color: #fff; background: var(--ink); border-color: var(--ink); }
+
+/* Frame style buttons: a small drawing above the name */
+.seg.frames button{ flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 76px; font-size: 12px; }
+.seg.frames svg{ width: auto; height: 44px; }
 
 /* ---------------- presets ---------------- */
 .presets{
@@ -275,7 +299,7 @@ input[type=color]{
   margin-bottom: 8px;
   font-weight: 700;
 }
-.drop ul{ margin: 8px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: var(--sub); }
+.drop ul{ margin: 8px 0 0; padding-inline-start: 18px; font-size: 12px; line-height: 1.7; color: var(--sub); }
 .drop .filled{ display: flex; align-items: center; gap: 12px; }
 .drop .filled .thumbbox{
   display: flex;
@@ -329,8 +353,9 @@ input[type=color]{
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-left: 4px;
-  padding: 6px 12px 6px 10px;
+  margin-inline-start: 4px;
+  padding-block: 6px;
+  padding-inline: 10px 12px;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
